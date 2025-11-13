@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Create Restaurant Profile{% endblock %}
+
+{% block content %}
+<div class="card p-4 shadow-sm auth-form-container mx-auto" style="max-width: 600px;">
+  <h2 class="text-center mb-4">Create Your Restaurant Profile</h2>
+  <form method="POST" action="{{ url_for('create_profile') }}">
+    
+    <!-- Restaurant Name -->
+    <div class="mb-3">
+      <label class="form-label" for="name">Restaurant Name</label>
+      <input type="text" id="name" name="name" class="form-control" required>
+    </div>
+
+    <!-- Address -->
+    <div class="mb-3">
+      <label class="form-label" for="address">Address</label>
+      <input type="text" id="address" name="address" class="form-control" required>
+    </div>
+
+    <!-- Popular Cuisines -->
+    <div class="mb-3">
+      <label class="form-label">Select Cuisines (choose one or more)</label>
+      <div>
+        {% for c in popular %}
+          <div class="form-check form-check-inline">
+            <input 
+              class="form-check-input" 
+              type="checkbox" 
+              id="cuisine-{{ loop.index }}" 
+              name="cuisines[]" 
+              value="{{ c }}"
+            >
+            <label class="form-check-label" for="cuisine-{{ loop.index }}">{{ c }}</label>
+          </div>
+        {% endfor %}
+      </div>
+      <small class="text-muted d-block mt-1">You can select multiple cuisines. Available: {{ popular|join(', ') }}</small>
+    </div>
+
+    <!-- Other Cuisines -->
+    <div class="mb-3">
+      <label class="form-label" for="other_cuisines">Other Cuisines (comma separated)</label>
+      <input type="text" id="other_cuisines" name="other_cuisines" class="form-control" placeholder="e.g., Lebanese, Bengali">
+    </div>
+
+    <!-- Submit Button -->
+    <button type="submit" class="btn btn-primary w-100">Create Profile</button>
+  </form>
+</div>
+{% endblock %}

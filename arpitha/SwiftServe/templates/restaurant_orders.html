@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Restaurant Orders{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Orders for {{ current_user.restaurant.name }}</h2>
+
+    {% if orders %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Total (₹)</th>
+                    <th>Status</th>
+                    <th>Placed On</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>₹{{ "%.2f"|format(order.total_price) }}</td>
+                    <td>
+                        {% set status_class = {
+                            'Preparing': 'bg-warning text-dark',
+                            'Ready for Pickup': 'bg-success',
+                            'Rejected': 'bg-danger'
+                        }.get(order.status, 'bg-secondary') %}
+                        <span class="badge {{ status_class }}">{{ order.status }}</span>
+                    </td>
+                    <td>{{ order.created_at.strftime("%d %b %Y, %H:%M") }}</td>
+                    <td>
+                        <form action="{{ url_for('update_order_status', order_id=order.id) }}" method="POST" class="d-inline">
+                            <select name="status" class="form-select form-select-sm d-inline" style="width:auto;">
+                                <option value="Preparing" {% if order.status=='Preparing' %}selected{% endif %}>Preparing</option>
+                                <option value="Ready for Pickup" {% if order.status=='Ready for Pickup' %}selected{% endif %}>Ready</option>
+                                <option value="Rejected" {% if order.status=='Rejected' %}selected{% endif %}>Reject</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-primary ms-1">Update</button>
+                        </form>
+                        <a href="{{ url_for('order_details', order_id=order.id) }}" class="btn btn-sm btn-info ms-1">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info mt-3">
+        No orders yet.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

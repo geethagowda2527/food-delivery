@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">Notifications</h2>
+
+    {% if notifications %}
+        <ul class="list-group">
+            {% for note in notifications %}
+                <li class="list-group-item">
+                    {{ note }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="alert alert-info">
+            No new notifications.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

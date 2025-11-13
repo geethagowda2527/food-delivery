@@ -1,0 +1,74 @@
+/* ----------------- Page Background ----------------- */
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: #e0f7fa; /* Soft light background */
+  color: #333;
+  margin: 0;
+  padding: 0;
+}
+
+/* ----------------- Navbar ----------------- */
+.navbar {
+  background-color: #28a745 !important; /* Green navbar */
+}
+
+.navbar .nav-link {
+  color: white !important;
+}
+
+.navbar .nav-link.btn-primary {
+  background-color: #007bff; /* Blue button */
+  border: none;
+}
+
+.navbar .navbar-brand {
+  font-weight: bold;
+  color: white !important;
+}
+
+/* ----------------- Cards ----------------- */
+.card {
+  border-radius: 10px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.2);
+  background-color: #ffc0cb; /* Pink cards */
+  color: #333; /* Text inside cards */
+  padding: 15px;
+  margin-bottom: 15px;
+}
+
+/* ----------------- Cuisine Buttons ----------------- */
+.btn-cuisine {
+  color: white;
+  margin: 2px;
+  border: none;
+  border-radius: 5px;
+  padding: 5px 10px;
+  font-size: 0.9rem;
+}
+
+.btn-Indian { background-color: #4caf50; }       /* Green */
+.btn-Chinese { background-color: #2196f3; }     /* Blue */
+.btn-Italian { background-color: #e91e63; }     /* Pink */
+.btn-Mexican { background-color: #00bcd4; }     /* Cyan / Blue */
+.btn-American\ Chinese { background-color: #ff69b4; } /* Hot Pink */
+
+/* ----------------- Restaurants List ----------------- */
+.list-group-item {
+  border-radius: 8px;
+  transition: all 0.2s;
+  background-color: #ffffff; /* White for contrast */
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.list-group-item:hover {
+  background-color: #f0f8ff; /* Light blue on hover */
+  transform: scale(1.02);
+}
+
+/* ----------------- Footer ----------------- */
+footer {
+  background-color: #28a745; /* Green footer */
+  color: white;
+  padding: 15px 0;
+}

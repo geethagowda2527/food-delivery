@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+
+  <!-- Welcome Section -->
+  <div class="text-center mb-5">
+    <h2 class="fw-bold text-danger">Welcome to SwiftServe!</h2>
+    <p class="text-muted">Order from your favorite local restaurants and enjoy fast delivery.</p>
+  </div>
+
+  <!-- Cuisine Filter -->
+  <div class="card shadow-sm p-4 mb-4">
+    <h5 class="mb-3">🍽️ Filter by Cuisine</h5>
+    <form method="GET" class="row gy-2 gx-3 align-items-center">
+      <div class="col-12">
+        <div class="d-flex flex-wrap gap-3">
+          {% for cuisine in all_cuisines %}
+            <div class="form-check">
+              <input 
+                class="form-check-input" 
+                type="checkbox" 
+                name="cuisine" 
+                value="{{ cuisine }}"
+                id="cuisine_{{ loop.index }}"
+                {% if cuisine|lower in selected|map('lower') %}checked{% endif %}
+              >
+              <label class="form-check-label" for="cuisine_{{ loop.index }}">
+                {{ cuisine }}
+              </label>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="col-12 mt-3">
+        <button class="btn btn-danger">Apply Filter</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Restaurant List -->
+  <div>
+    <h4 class="mb-3 text-danger">Available Restaurants</h4>
+
+    {% if restaurants %}
+      <div class="list-group">
+        {% for r in restaurants %}
+          <a href="{{ url_for('restaurant_menu', restaurant_id=r.id) }}" 
+             class="list-group-item list-group-item-action shadow-sm mb-3 rounded-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h5 class="mb-1 text-dark">{{ r.name }}</h5>
+                <p class="mb-1 text-muted">{{ r.address }}</p>
+                <div>
+                  {% set cuisine_list = r.get_cuisine_list() %}
+                  {% if cuisine_list %}
+                    {% for c in cuisine_list %}
+                      <span class="badge bg-danger-subtle text-danger border border-danger me-1">{{ c }}</span>
+                    {% endfor %}
+                  {% else %}
+                    <span class="text-muted">No cuisines listed</span>
+                  {% endif %}
+                </div>
+              </div>
+              <small class="text-secondary">
+                ⭐ Rating: {{ r.rating or 'N/A' }}
+              </small>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="text-muted mt-3">No restaurants found for the selected cuisines.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

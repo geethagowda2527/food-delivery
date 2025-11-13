@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-3">Order #{{ order.id }}</h2>
+
+    <!-- Status Badge -->
+    <div class="mb-3">
+        {% set status_colors = {
+            'Pending': 'bg-warning text-dark',
+            'Accepted': 'bg-success',
+            'Preparing': 'bg-info text-dark',
+            'Ready for Pickup': 'bg-primary text-white',
+            'Delivered': 'bg-success',
+            'Cancelled': 'bg-danger'
+        } %}
+        <span id="order-status" class="badge {{ status_colors.get(order.status, 'bg-secondary') }}">
+            Status: {{ order.status }}
+        </span>
+    </div>
+
+    <!-- Order Info -->
+    <div class="mb-3">
+        <p><strong>Restaurant:</strong> 
+            <a href="{{ url_for('restaurant_menu', restaurant_id=order.restaurant.id) }}">
+                {{ order.restaurant.name }}
+            </a>
+        </p>
+        <p><strong>Delivery To:</strong> {{ order.customer_name }}, {{ order.customer_address }}, {{ order.customer_phone }}</p>
+        <p><strong>Ordered On:</strong> {{ order.created_at.strftime("%d %b %Y, %H:%M") }}</p>
+    </div>
+
+    <!-- Ordered Items -->
+    <h4 class="mt-4">Items Ordered</h4>
+    {% if order.items %}
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Price (₹)</th>
+                    <th>Subtotal (₹)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order.items %}
+                <tr>
+                    <td>{{ item.menu_item.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₹{{ "%.2f"|format(item.price_per_item) }}</td>
+                    <td>₹{{ "%.2f"|format(item.price_per_item * item.quantity) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+        <p>No items found for this order.</p>
+    {% endif %}
+
+    <!-- Total Price -->
+    <div class="mt-3 text-end">
+        <h5>Total: <strong>₹{{ "%.2f"|format(order.total_price) }}</strong></h5>
+    </div>
+
+    <!-- Back Button -->
+    <div class="mt-4">
+        <a href="{{ url_for('customer_dashboard') }}" class="btn btn-primary">Back to My Orders</a>
+    </div>
+</div>
+
+<!-- SocketIO for Real-Time Status Updates -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.6.1/socket.io.min.js"></script>
+<script>
+    // Convert Jinja variable to proper JS number using tojson
+    const orderId = {{ order.id | tojson }};
+    const socket = io();
+
+    // Join order room
+    socket.emit('join_order_room', orderId);
+
+    // Listen for status updates
+    socket.on('order_status_update', function(data) {
+        if (data.order_id === orderId) {
+            const statusSpan = document.getElementById('order-status');
+            statusSpan.innerText = 'Status: ' + data.new_status;
+
+            const statusColors = {
+                'Pending': 'bg-warning text-dark',
+                'Accepted': 'bg-success',
+                'Preparing': 'bg-info text-dark',
+                'Ready for Pickup': 'bg-primary text-white',
+                'Delivered': 'bg-success',
+                'Cancelled': 'bg-danger'
+            };
+            statusSpan.className = 'badge ' + (statusColors[data.new_status] || 'bg-secondary');
+        }
+    });
+</script>
+{% endblock %}

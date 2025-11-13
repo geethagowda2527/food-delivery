@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}SwiftServe{% endblock %}</title>
+
+  <!-- Bootstrap CSS -->
+  <link 
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" 
+    rel="stylesheet">
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #fff5f5;
+    }
+    .navbar {
+      transition: all 0.3s ease;
+    }
+    .navbar-brand:hover {
+      color: #ffdede !important;
+      transform: scale(1.05);
+    }
+    .nav-link:hover {
+      text-decoration: underline;
+    }
+    footer {
+      background-color: #dc3545;
+      color: white;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+    .alert {
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-danger shadow-sm sticky-top">
+  <div class="container">
+    <a class="navbar-brand fw-bold fs-4" href="{{ url_for('home') }}">🍴 SwiftServe</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        {% if current_user.is_authenticated %}
+          {% if current_user.role == 'restaurant' %}
+            <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('dashboard') }}">My Dashboard</a></li>
+          {% elif current_user.role == 'customer' %}
+            <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('home') }}">Browse</a></li>
+            <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('customer_dashboard') }}">Cart / Orders</a></li>
+          {% elif current_user.role == 'agent' %}
+            <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('agent_dashboard') }}">Agent Dashboard</a></li>
+          {% endif %}
+          <li class="nav-item"><a class="btn btn-light btn-sm ms-lg-3" href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link text-white" href="{{ url_for('login') }}">Login</a></li>
+          <li class="nav-item"><a class="btn btn-light btn-sm ms-2 fw-semibold" href="{{ url_for('register') }}">Register</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Flash Messages -->
+<main class="container mt-4">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} shadow-sm">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+
+<!-- Footer -->
+<footer class="text-center py-4 mt-5">
+  <small>&copy; 2025 <b>SwiftServe</b>. All rights reserved.</small>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
